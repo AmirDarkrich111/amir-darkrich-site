@@ -1,0 +1,311 @@
+<BLOGFA>
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Amir_Darkrich — Collapsible Content (Blogfa)</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{ --neon-a:#00FFFF; --neon-b:#3EB489; --bg-1:#070708; --bg-2:#0f1112; --muted:#cfeee0; --text:#cfeee0; --scroll-bar:#00ffff; }
+html,body{height:100%;margin:0;padding:0;direction:rtl;background:linear-gradient(180deg,var(--bg-1),var(--bg-2));font-family:'Lalezar',Tahoma,sans-serif;color:var(--neon-b);-webkit-font-smoothing:antialiased;transition:background .35s,color .35s}
+.container{max-width:980px;margin:0 auto;padding:28px;position:relative;z-index:10}
+header{text-align:center;padding:6px}
+.profile-img{width:170px;border-radius:16px;margin:6px auto;display:block;border:3px solid rgba(0,255,255,0.06);box-shadow:0 12px 40px rgba(0,255,255,0.04);transition:transform .45s cubic-bezier(.2,.9,.3,1);}
+h1{font-size:34px;color:var(--neon-b);text-shadow:0 0 12px var(--neon-a);margin:8px 0}
+.subtitle{color:var(--neon-a);margin-top:6px;font-size:16px}
+.section-title{margin:20px 0;color:var(--neon-a);text-align:center;font-size:20px;position:relative;overflow:hidden;padding:6px 12px;border-radius:10px}
+
+/* Collapsible content: hidden by default, revealed with .open */
+.collapsible{max-height:0;overflow:hidden;opacity:0;transform:translateY(6px);transition:max-height .6s ease, opacity .45s ease, transform .45s ease;padding:0 0}
+.collapsible.open{max-height:4000px;opacity:1;transform:none;padding:18px 0}
+
+/* Buttons & links */
+.controls{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.btn{display:inline-block;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,var(--neon-b),var(--neon-a));color:#fff;font-weight:bold;text-decoration:none;box-shadow:0 8px 30px rgba(0,255,255,0.06);cursor:pointer;position:relative;overflow:hidden; border:none}
+.mode-toggle{font-size:14px}
+.type-toggle{background:transparent;border:2px solid rgba(255,255,255,0.06);}
+
+/* Download links */
+.download-link{display:block;max-width:920px;margin:12px auto;padding:10px;border-radius:12px;background:linear-gradient(90deg,var(--neon-b),var(--neon-a));color:#fff;text-decoration:none;text-align:center;font-weight:bold;box-shadow:0 12px 36px rgba(0,255,255,0.06);position:relative;z-index:50}
+.download-thumb{width:100%;border-radius:10px;display:block;margin-bottom:8px}
+
+/* Video wrappers responsive */
+.video-wrapper{max-width:920px;margin:14px auto;border-radius:12px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,0.6);background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.05));padding:8px}
+.h_iframe-aparat_embed_frame{position:relative;width:100%;height:0;padding-bottom:57%}
+.h_iframe-aparat_embed_frame iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;border-radius:8px}
+.video-iframe{width:100%;height:400px;border:0;border-radius:8px}
+
+/* visual effects */
+.body-gradient{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(120deg,rgba(0,255,255,0.02),rgba(62,180,137,0.02),rgba(0,0,0,0));mix-blend-mode:screen;opacity:0.9;animation:gradShift 22s linear infinite}
+@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+/* particles canvas above background */
+.particles-canvas{position:fixed;inset:0;z-index:5;pointer-events:none;mix-blend-mode:screen}
+
+/* small sparkles */
+.sparkle{position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;filter:blur(6px)}
+
+/* Scroll progress */
+#scrollProgress{position:fixed;top:0;left:0;height:4px;background:var(--scroll-bar);width:0%;z-index:9999;transition:width .18s ease}
+
+/* Light/Dark quick toggle */
+body.light-mode{--bg-1:#f6f7fb;--bg-2:#e9ecef;--text:#111;--neon-a:#1e90ff;--neon-b:#1a6fb3;--scroll-bar:#1a6fb3}
+
+/* accessible adjustments */
+a,button{outline:none}
+@media (max-width:640px){.container{padding:14px}.profile-img{width:130px}.h_iframe-aparat_embed_frame{padding-bottom:56%}.video-iframe{height:300px}}
+</style>
+</head>
+<body>
+
+<div id="scrollProgress"></div>
+<div class="body-gradient" aria-hidden="true"></div>
+<canvas class="particles-canvas" id="particlesCanvas" aria-hidden="true"></canvas>
+
+<!-- BLOG CONTENT -->
+<div class="container" id="mainContainer" role="main">
+  <header>
+    <img src="https://i.postimg.cc/Pp8sBg1m/Screenshot-Whats-App.jpg" alt="Amir_Darkrich" class="profile-img">
+    <h1>Amir_Darkrich</h1>
+    <div class="subtitle">دانلود ریسورس پک‌ها · مطالب مرموز · تصاویر نئونی</div>
+
+    <div class="controls" aria-hidden="false">
+      <button class="btn mode-toggle" id="modeToggle" title="تغییر مود شب/روز">مود شب / روز 🌙☀️</button>
+      <button class="btn type-toggle" id="typeToggle" title="فعال/غیرفعال سازی افکت تایپ">فعال‌سازی تایپ‌شدن متن (اختیاری)</button>
+    </div>
+  </header>
+
+  <!-- Resources -->
+  <h2 class="section-title">دانلود ریسورس پک‌ها</h2>
+  <div style="text-align:center;margin-bottom:10px;">
+    <button class="btn" data-target="resourcesContent" aria-expanded="false">نمایش / مخفی کردن ریسورس‌ها · ادامه مطلب</button>
+  </div>
+
+  <div id="resourcesContent" class="collapsible" aria-hidden="true">
+    <a rel="nofollow" class="download-link" href="https://uupload.ir/view/§f§k§_§6_odii_§f§k§8_[§716x§8]_w4wr.zip/" target="_blank" aria-label="دانلود ریسورس پک 16x">
+      <img src="https://s6.uupload.ir/css/images/udl6.png" class="download-thumb" alt="ریسورس پک 16x">ریسورس پک 16x
+    </a>
+
+    <a rel="nofollow" class="download-link" href="https://uupload.ir/view/_33_§3qlassic_§8[§f32§7x§8]_34t6.zip/" target="_blank" aria-label="دانلود ریسورس پک 32x">
+      <img src="https://s6.uupload.ir/css/images/udl6.png" class="download-thumb" alt="ریسورس پک 32x">ریسورس پک 32x
+    </a>
+
+    <a rel="nofollow" class="download-link" href="https://uupload.ir/view/_33_§3§lsung_§b§ljin_§f§lwoo_§8§n[§7§n512§f§nx§8§n]_x7sk_(1)_7jup.zip/" target="_blank" aria-label="دانلود ریسورس پک 512x">
+      <img src="https://s6.uupload.ir/css/images/udl6.png" class="download-thumb" alt="ریسورس پک 512x">ریسورس پک 512x
+    </a>
+  </div>
+
+  <!-- Pyramids content (collapsed) -->
+  <h2 class="section-title">اهرام مصر و رازهای آن — نسخهٔ کامل</h2>
+  <div style="text-align:center;margin-bottom:10px;">
+    <button class="btn" data-target="pyramidsContent" aria-expanded="false">ادامه مطلب دربارهٔ اهرام · نمایش / مخفی</button>
+  </div>
+
+  <div id="pyramidsContent" class="collapsible" aria-hidden="true">
+    <p class="post-paragraph"><strong>مقدمه و اهمیت تاریخی:</strong><br>اهرام مصر، نماد معماریِ باستانی و یک شگفتی مهندسی‌اند که قرن‌ها دانشمندان، تاریخ‌نگاران و عامه را به خود مشغول کرده‌اند. این سازه‌ها نمایانگر مجموعه‌ای از توانایی‌های فناوری، اجتماعی و فرهنگی در جامعهٔ مصر باستان هستند و مطالعهٔ آنها به ما کمک می‌کند تا بهتر بفهمیم چگونه جوامع بزرگ پیشاتاریخی منابع و دانش را مدیریت می‌کرده‌اند.</p>
+
+    <p class="post-paragraph"><strong>تاریخچهٔ ساخت و بستر زمانی:</strong><br>ساخت اهرام عمدتاً در دوره‌های سلسله‌های پادشاهی مصر باستان (نیمۀ سوم هزاره پیش از میلاد تا حدود هزارهٔ دوم پیش از میلاد) انجام شد. معروف‌ترین مجموعهٔ آنها در جیزه (خوفو، خفرع و منکورع) قرار دارد. شواهد باستان‌شناسی نشان می‌دهد که ساخت این سازه‌ها نیازمند برنامه‌ریزی بلندمدت، تدارک مصالح، نیروی انسانی زیاد و مدیریت پیچیده بوده است.</p>
+
+    <p class="post-paragraph"><strong>مواد و مصالح:</strong><br>اهرام از بلوک‌های سنگی مختلفی تشکیل شده‌اند: سنگ آهک برای هسته و پوسته، بازالت یا گرانیت برای بخش‌های داخلی و جزییاتی مانند پوشش داخل اتاق‌ها. برخی بلوک‌ها از معادن دوردست حمل شده‌اند و برخی از منابع نزدیک برداشت شده‌اند؛ انتقال این سنگ‌ها خود یک معضل مهندسی بزرگ بوده که پژوهشگران به دنبال توضیح دقیق آن هستند.</p>
+
+    <p class="post-paragraph"><strong>نظریه‌های جابه‌جایی و نصب سنگ‌ها:</strong><br>مهم‌ترین پرسش این است که چگونه بلوک‌های سنگی ۱۰–۱۵ تنی جابه‌جا و در جای خود به‌دقت قرار گرفته‌اند. نظریه‌های پذیرفته‌شده شامل استفاده از رمپ‌های خاکی (رَمپ مستقیم، مارپیچی یا ترکیبی)، سطوح لغزنده و سازماندهی نیروی کار با ابزارهای پایه‌ای مانند اهرم و قرقره است. آزمایش‌های میدانی و مدل‌سازی نشان داده که ترکیبی از رمپ‌های کوتاه و تکنیک‌های سازمانی می‌تواند بسیاری از این عملیات را ممکن سازد، اما جزئیات کامل (به‌خصوص برای بلوک‌های بزرگ و بخش‌های بالا) هنوز موضوع بحث است.</p>
+
+    <!-- remaining paragraphs preserved in file (kept intact) -->
+    <p class="post-paragraph"><strong>مهندسی داخلی و پایدارسازی سازه:</strong><br>اهرام تنها یک تل سنگی ساده نیستند؛ طراحی داخلی شامل اتاق‌ها، گذرگاه‌ها و فضاهای حایل برای توزیع بار است. معماران باستانی از راهکارهای ساختاری برای کاهش فشار و جلوگیری از فروپاشی استفاده کرده‌اند. بررسی مقاطع و ترکیب مصالح نشان می‌دهد که شناختی عملی از رفتار مصالح و توزیع نیروها وجود داشته است—هرچند بدون دستگاه‌های مدرن محاسباتی.</p>
+
+    <img src="https://i.postimg.cc/t4d7HPk0/Subterranean-Secrets-of-Giza-Pyramids.png" alt="زیر پایه‌های اهرام" class="fancy-img" data-caption="لایه‌های زیرزمینی - احتمال فضاهای پنهان">
+    <img src="https://i.postimg.cc/qRF2CnWW/Thermal-View-of-the-Giza-Pyramids.png" alt="نمای حرارتی اهرام" class="fancy-img" data-caption="نمای حرارتی - نشانگر اختلافات گرمایی">
+  </div>
+
+  <!-- Videos (collapsed) -->
+  <h2 class="section-title">ویدیوها</h2>
+  <div style="text-align:center;margin-bottom:10px;">
+    <button class="btn" data-target="videosContent" aria-expanded="false">مشاهده ویدیوها · ادامه مطلب</button>
+  </div>
+
+  <div id="videosContent" class="collapsible" aria-hidden="true">
+    <div class="video-wrapper">
+      <div class="h_iframe-aparat_embed_frame">
+        <span style="display:block;padding-top:57%"></span>
+        <iframe src="https://www.aparat.com/video/video/embed/videohash/lum2t6y/vt/frame" allowFullScreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
+      </div>
+    </div>
+
+    <div class="video-wrapper">
+      <span style="display:block;padding-top:56.2%; text-align:center;"></span>
+      <iframe class="video-iframe" src="https://ifilo.net/embed/lDmL7bq" allowFullScreen="true" webkitallowfullscreen="true" mozallowfullscreen="true" scrolling="no"></iframe>
+    </div>
+  </div>
+
+  <!-- Support -->
+  <h2 class="section-title">حمایت مالی</h2>
+  <a class="download-link" href="https://reymit.ir/amir_darkrich1388drs" target="_blank" rel="noopener">💖 حمایت مالی از Amir_Darkrich از طریق ریمیت</a>
+
+</div>
+
+<!-- lightbox + back to top -->
+<div id="lightbox" class="lightbox" onclick="closeLightbox(event)"><div><img id="lightboxImg" src="" alt=""><div class="caption" id="lightboxCaption"></div></div></div>
+<div id="backToTop" title="بازگشت به بالا" aria-hidden="true">↑</div>
+
+<script>
+/* --- Scroll progress --- */
+window.addEventListener('scroll', () => {
+  const docHeight = document.body.scrollHeight - window.innerHeight;
+  const progress = (window.scrollY / (docHeight || 1)) * 100;
+  document.getElementById('scrollProgress').style.width = progress + '%';
+});
+
+/* --- Mode toggle (night/day) --- */
+document.getElementById('modeToggle').addEventListener('click', ()=>{
+  document.body.classList.toggle('light-mode');
+});
+
+/* --- Collapsible toggles --- */
+document.querySelectorAll('button[data-target]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const id = btn.getAttribute('data-target');
+    const el = document.getElementById(id);
+    if(!el) return;
+    const isOpen = el.classList.toggle('open');
+    el.setAttribute('aria-hidden', !isOpen);
+    btn.setAttribute('aria-expanded', isOpen);
+    // smooth scroll into view when opening
+    if(isOpen) setTimeout(()=> el.scrollIntoView({behavior:'smooth', block:'start'}), 160);
+  });
+});
+
+/* --- Entry overlay (short) --- */
+function startEntry(){ const overlay=document.getElementById('entryOverlay'); if(!overlay) return; overlay.style.display='flex'; setTimeout(()=>{ overlay.style.display='none'; }, 1000); }
+window.addEventListener('load', ()=>{ startEntry(); createRain(document.getElementById('resourcesRain'), 36); initTypeToggle(); });
+
+/* --- Rain generator --- */
+function createRain(container, drops){
+  if(!container) return;
+  container.innerHTML = '';
+  const w = container.clientWidth || 800;
+  for(let i=0;i<drops;i++){
+    const d=document.createElement('div');
+    d.className='rain-drop';
+    d.style.left = Math.random()*w + 'px';
+    d.style.animationDuration = (1 + Math.random()*1.6) + 's';
+    d.style.height = (6 + Math.random()*22) + 'px';
+    d.style.opacity = 0.35 + Math.random()*0.6;
+    container.appendChild(d);
+  }
+}
+
+/* --- Particles canvas (mouse reactive) --- */
+(function(){
+  const canvas = document.getElementById('particlesCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w=0,h=0, particles=[];
+  function resize(){ w=canvas.width = window.innerWidth; h=canvas.height = window.innerHeight; initParticles(Math.max(30, Math.round((w*h)/90000))); }
+  window.addEventListener('resize', resize); resize();
+  function rand(min,max){ return Math.random()*(max-min)+min; }
+  function initParticles(n){
+    particles = [];
+    for(let i=0;i<n;i++){
+      particles.push({ x:Math.random()*w, y:Math.random()*h, vx:rand(-0.2,0.2), vy:rand(-0.1,0.3), r:rand(0.6,2.6), a:rand(0.06,0.9), hue:rand(160,190) });
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(const p of particles){
+      p.x += p.vx; p.y += p.vy;
+      if(p.x > w+20) p.x = -20; if(p.x < -20) p.x = w+20;
+      if(p.y > h+20) p.y = -20; if(p.y < -20) p.y = h+20;
+      const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*6);
+      g.addColorStop(0, 'hsla('+p.hue+',100%,60%,'+p.a+')');
+      g.addColorStop(0.4, 'hsla('+p.hue+',80%,45%,'+(p.a*0.6)+')');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fill();
+    }
+    // subtle connections
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if(d < 90){
+          ctx.globalAlpha = 0.02;
+          ctx.strokeStyle = 'rgba(0,255,255,0.06)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+  }
+  function tick(){ draw(); requestAnimationFrame(tick); }
+  tick();
+  // mouse reactive
+  let mouse = {x:-9999,y:-9999};
+  window.addEventListener('mousemove',(e)=>{ mouse.x=e.clientX; mouse.y=e.clientY; for(const p of particles){ const dx = mouse.x - p.x; const dy = mouse.y - p.y; const dist = Math.sqrt(dx*dx+dy*dy); if(dist < 160){ p.vx += (dx/dist)*0.02; p.vy += (dy/dist)*0.02; } } });
+  // gentle velocity drift
+  setInterval(()=>{ for(const p of particles){ p.vx += rand(-0.02,0.02); p.vy += rand(-0.01,0.01); p.vx = Math.max(Math.min(p.vx,0.6),-0.6); p.vy = Math.max(Math.min(p.vy,0.6),-0.6); } }, 900);
+})();
+
+/* --- Lightbox for images --- */
+function openLightbox(src, caption){ const lb=document.getElementById('lightbox'); document.getElementById('lightboxImg').src = src; document.getElementById('lightboxCaption').textContent = caption||''; lb.style.display='flex'; }
+function closeLightbox(e){ if(e.target.id==='lightbox' || e.target.id==='lightboxImg'){ document.getElementById('lightbox').style.display='none'; } }
+document.addEventListener('click', function(e){ const t = e.target; if(t.classList && t.classList.contains('fancy-img')) openLightbox(t.src, t.dataset.caption||''); });
+
+/* --- Typewriter optional (keeps text static unless toggled) --- */
+function typeWriteElements(elems, speed=28){
+  const list = Array.from(elems);
+  let idx = 0;
+  function next(){
+    if(idx >= list.length) return;
+    const el = list[idx];
+    const full = el.textContent;
+    el.textContent = '';
+    let i = 0;
+    const timer = setInterval(()=>{
+      el.textContent += full.charAt(i);
+      i++;
+      if(i >= full.length){ clearInterval(timer); idx++; setTimeout(next, 200); }
+    }, speed);
+  }
+  next();
+}
+function initTypeToggle(){
+  const btn = document.getElementById('typeToggle');
+  let active = false;
+  btn.addEventListener('click', ()=>{
+    active = !active;
+    if(active){
+      btn.textContent = 'غیرفعال‌سازی تایپ‌شدن متن';
+      // store originals and clear visible text
+      document.querySelectorAll('h1, .section-title, .post-paragraph').forEach(el=>{ if(!el.dataset.orig) el.dataset.orig = el.textContent; el.textContent=''; });
+      // prepare sequence: headings then paragraphs that are currently visible (including collapsed ones when opened later)
+      const sequence = [];
+      // add header and section titles first
+      sequence.push(document.querySelector('h1'));
+      document.querySelectorAll('.section-title').forEach(h=>sequence.push(h));
+      // then paragraphs (we'll include all, but typing will show them sequentially)
+      document.querySelectorAll('.post-paragraph').forEach(p=>sequence.push(p));
+      typeWriteElements(sequence, 20);
+    } else {
+      btn.textContent = 'فعال‌سازی تایپ‌شدن متن (اختیاری)';
+      // restore original text where stored
+      document.querySelectorAll('[data.orig]').forEach(el=>{ el.textContent = el.dataset.orig; delete el.dataset.orig; });
+    }
+  });
+}
+
+/* --- Back to top visibility --- */
+const back = document.getElementById('backToTop');
+window.addEventListener('scroll', ()=>{ if(window.scrollY>240) back.style.display='flex'; else back.style.display='none'; });
+back.addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+</script>
+</body>
+</html>
